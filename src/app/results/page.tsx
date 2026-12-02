@@ -5,7 +5,7 @@ import ShareResultsButton from "./share-results-button";
 
 export const revalidate = 30;
 
-type MatchRow = { id: string; match_number: number; match_date: string; category: string };
+type MatchRow = { id: string; match_number: number; match_date: string; category: string; games_to_win: number };
 type ScoreRow = { match_id: string; blue_games: number; white_games: number };
 type PlayerRow = { id: string; full_name: string };
 type MatchPlayerRow = { match_id: string; player_id: string; team_id: string };
@@ -24,7 +24,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   let whiteTotal = 0;
 
   if (db) {
-    const { data: matchData } = await db.from("matches").select("id,match_number,match_date,category")
+    const { data: matchData } = await db.from("matches").select("id,match_number,match_date,category,games_to_win")
       .eq("status", "completed").eq("published", true).order("match_date", { ascending: false }).order("match_number", { ascending: true });
     const allCompletedMatches = (matchData ?? []) as MatchRow[];
     dateCounts = allCompletedMatches.reduce<Record<string, number>>((counts, match) => {
@@ -112,7 +112,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
             const row = shareRows.find((r) => r.match_id === match.id);
             return (
               <article className="panel" key={match.id} style={{ padding: 20 }}>
-                <div className="eyebrow">{match.match_date} · MATCH {match.match_number} · {match.category}</div>
+                <div className="eyebrow">{match.match_date} · MATCH {match.match_number} · {match.category} · {match.games_to_win}-GAME</div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 12, alignItems: "center", marginTop: 12 }}>
                   <div><b>Team Blue</b><div style={{ fontSize: 12, color: "var(--muted)", marginTop: 5 }}>{row?.blue_players.join(" & ") || "Players unavailable"}</div></div>
                   <div style={{ fontSize: 30, fontWeight: 900, whiteSpace: "nowrap" }}>{row?.blue_games ?? "—"} : {row?.white_games ?? "—"}</div>
