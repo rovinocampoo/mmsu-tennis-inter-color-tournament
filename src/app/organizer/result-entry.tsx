@@ -10,6 +10,7 @@ type Match = {
   category: string;
   status: string;
   published: boolean;
+  games_to_win: number;
 };
 
 type ResultEntryProps = {
@@ -18,6 +19,8 @@ type ResultEntryProps = {
 
 export default function ResultEntry({ matches }: ResultEntryProps) {
   const [matchId, setMatchId] = useState("");
+  const selectedMatch = matches.find((match) => match.id === matchId);
+  const gamesToWin = selectedMatch?.games_to_win === 6 ? 6 : 8;
   const [blue, setBlue] = useState("8");
   const [white, setWhite] = useState("0");
   const [reason, setReason] = useState("");
@@ -90,7 +93,12 @@ export default function ResultEntry({ matches }: ResultEntryProps) {
           className="field"
           required
           value={matchId}
-          onChange={(event) => setMatchId(event.target.value)}
+          onChange={(event) => {
+            setMatchId(event.target.value);
+            setBlue("0");
+            setWhite("0");
+            setReason("");
+          }}
         >
           <option value="">Choose published match</option>
 
@@ -105,7 +113,7 @@ export default function ResultEntry({ matches }: ResultEntryProps) {
               {dateMatches.map((match) => (
                 <option key={match.id} value={match.id}>
                   Match {match.match_number} · {match.category}
-                  {match.status === "completed" ? " · correction" : ""}
+                  · {match.games_to_win}-game{match.status === "completed" ? " · correction" : ""}
                 </option>
               ))}
             </optgroup>
@@ -145,6 +153,10 @@ export default function ResultEntry({ matches }: ResultEntryProps) {
         </label>
       </div>
 
+      <small style={{ color: "var(--muted)" }}>
+        {gamesToWin}-game format: first to {gamesToWin} with a 2-game lead. At {gamesToWin - 1}–{gamesToWin - 1}, the tiebreak decides {gamesToWin}–{gamesToWin - 1}.
+      </small>
+
       <label className="eyebrow">
         CORRECTION REASON
         <input
@@ -160,7 +172,7 @@ export default function ResultEntry({ matches }: ResultEntryProps) {
       </button>
 
       <small style={{ color: "var(--muted)" }}>
-        A team must reach 8 games and lead by 2. At 7–7, a tiebreak decides 8–7. Winner is calculated automatically.
+        Winner is calculated automatically using the selected match format.
       </small>
 
       {message && (
