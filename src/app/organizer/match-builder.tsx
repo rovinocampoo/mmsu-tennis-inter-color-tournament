@@ -150,6 +150,7 @@ export default function MatchBuilder({
 }) {
   const [date, setDate] = useState("2026-11-12"),
     [category, setCategory] = useState("Class A"),
+    [gamesToWin, setGamesToWin] = useState<6 | 8>(8),
     [time, setTime] = useState("17:00"),
     [court, setCourt] = useState("Court 1"),
     [blue, setBlue] = useState(["", ""]),
@@ -183,6 +184,7 @@ export default function MatchBuilder({
         body: JSON.stringify({
           date,
           category,
+          gamesToWin,
           time,
           court,
           blue,
@@ -230,6 +232,13 @@ export default function MatchBuilder({
             CATEGORY
             <select className="field" value={category} onChange={(event) => setCategory(event.target.value)}>
               {["Class A", "Class B", "Beginners"].map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <label className="eyebrow">
+            GAME FORMAT
+            <select className="field" value={gamesToWin} onChange={(event) => setGamesToWin(Number(event.target.value) as 6 | 8)}>
+              <option value={8}>First to 8 games</option>
+              <option value={6}>First to 6 games</option>
             </select>
           </label>
           <label className="eyebrow">
