@@ -31,15 +31,6 @@ export async function POST(req: Request) {
   }
 
   const v = parsed.data;
-  const verdict = validateAdvantageSet({
-    blue: v.blue,
-    white: v.white,
-  });
-
-  if (!verdict.valid || !verdict.winner) {
-    return NextResponse.json({ error: verdict.message }, { status: 400 });
-  }
-
   const db = supabaseAdmin();
 
   if (!db) {
@@ -51,7 +42,7 @@ export async function POST(req: Request) {
 
   const { data: match, error: matchError } = await db
     .from("matches")
-    .select("id,match_number")
+    .select("id,match_number,games_to_win")
     .eq("id", v.matchId)
     .maybeSingle();
 
@@ -64,6 +55,12 @@ export async function POST(req: Request) {
 
   if (!match) {
     return NextResponse.json({ error: "Match not found." }, { status: 404 });
+  }
+
+  const gamesToWin = match.games_to_win === 6 ? 6 : 8;
+  const verdict = validateAdvantageSet({ blue: v.blue, white: v.white }, gamesToWin);
+  if (!verdict.valid || !verdict.winner) {
+    return NextResponse.json({ error: verdict.message }, { status: 400 });
   }
 
   const { data: matchPlayers, error: playersError } = await db
