@@ -12,6 +12,7 @@ type MatchRow = {
   scheduled_time: string | null;
   court: string | null;
   category: string;
+  games_to_win: number;
   status: string;
 };
 
@@ -40,7 +41,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
   if (db) {
     const { data: matchData } = await db
       .from("matches")
-      .select("id,match_number,match_date,scheduled_time,court,category,status")
+      .select("id,match_number,match_date,scheduled_time,court,category,games_to_win,status")
       .eq("published", true)
       .order("match_date", { ascending: false })
       .order("scheduled_time", { ascending: true });
@@ -121,7 +122,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
               {grouped[date].map((match) => (
                 <article className="panel" key={match.id} style={{ padding: 20 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                    <b>Match {match.match_number} · {match.category}</b>
+                    <b>Match {match.match_number} · {match.category} · {match.games_to_win}-game</b>
                     <span className="pill" style={{ background: "#edf3e9" }}>{match.status}</span>
                   </div>
 
