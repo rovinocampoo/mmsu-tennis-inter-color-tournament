@@ -6,6 +6,7 @@ import { isOrganizerAuthenticated } from "@/lib/organizer-auth";
 const schema = z.object({
   date: z.string(),
   category: z.enum(["Class A", "Class B", "Beginners"]),
+  gamesToWin: z.union([z.literal(6), z.literal(8)]).default(8),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   court: z.string().max(80).optional(),
   blue: z.array(z.string().uuid()).length(2),
@@ -162,6 +163,7 @@ export async function POST(req: Request) {
       match_date: value.date,
       match_number: number,
       category: value.category,
+      games_to_win: value.gamesToWin,
       scheduled_time: value.time,
       court: value.court || null,
       notes: value.notes || null,
